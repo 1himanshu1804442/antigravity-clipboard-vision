@@ -47,7 +47,8 @@ jobs:
           New-Item -ItemType Directory -Path $shotsDir -Force | Out-Null
           New-Item -ItemType File -Path (Join-Path -Path $shotsDir -ChildPath "sample.png") -Force | Out-Null
           $env:USERPROFILE = $tempHome
-          $output = & ".\scripts\get-recent-screenshots.ps1" -Count 1
+          # Run via powershell.exe -NoProfile to match how SKILL.md, CLAUDE.md, and AGENTS.md invoke the script on Windows.
+          $output = powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\get-recent-screenshots.ps1" -Count 1
           if ($LASTEXITCODE -ne 0) {
             throw "get-recent-screenshots.ps1 exited with $LASTEXITCODE"
           }
