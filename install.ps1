@@ -14,22 +14,28 @@ if (-not (Test-Path -Path $scriptsDir)) {
     New-Item -ItemType Directory -Path $scriptsDir -Force | Out-Null
 }
 
+# Resolve paths relative to this script so installation works regardless of the caller's current working directory.
+$repoRoot = $PSScriptRoot
+if (-not $repoRoot) {
+    $repoRoot = (Get-Location).Path
+}
+
 Write-Host "[INFO] Installing core Antigravity skill & scripts..." -ForegroundColor Green
-Copy-Item -Path ".\SKILL.md" -Destination $baseTargetDir -Force
-Copy-Item -Path ".\scripts\*.ps1" -Destination $scriptsDir -Force
+Copy-Item -Path (Join-Path -Path $repoRoot -ChildPath "SKILL.md") -Destination $baseTargetDir -Force
+Copy-Item -Path (Join-Path -Path $repoRoot -ChildPath "scripts\*.ps1") -Destination $scriptsDir -Force
 
 # 2. Check for Claude Code installation (~/.claude)
 $claudeDir = Join-Path -Path $env:USERPROFILE -ChildPath ".claude"
 if (Test-Path -Path $claudeDir) {
     Write-Host "[INFO] Claude Code (.claude) directory detected! Installing CLAUDE.md rules..." -ForegroundColor Yellow
     $claudeRulePath = Join-Path -Path $claudeDir -ChildPath "CLAUDE.md"
-    $claudeIntegrationContent = Get-Content -Path ".\integrations\CLAUDE.md" -Raw
+    $claudeIntegrationContent = Get-Content -Path (Join-Path -Path $repoRoot -ChildPath "integrations\CLAUDE.md") -Raw -Encoding UTF8
     if (Test-Path -Path $claudeRulePath) {
-        if (-not (Get-Content -Path $claudeRulePath -Raw | Select-String "save-clipboard-image.ps1")) {
-            Add-Content -Path $claudeRulePath -Value "`r`n`r`n$claudeIntegrationContent" -Force
+        if (-not (Get-Content -Path $claudeRulePath -Raw -Encoding UTF8 | Select-String -SimpleMatch "save-clipboard-image.ps1")) {
+            Add-Content -Path $claudeRulePath -Value "`r`n`r`n$claudeIntegrationContent" -Encoding UTF8 -Force
         }
     } else {
-        Set-Content -Path $claudeRulePath -Value $claudeIntegrationContent -Force
+        Set-Content -Path $claudeRulePath -Value $claudeIntegrationContent -Encoding UTF8 -Force
     }
 }
 
@@ -38,13 +44,13 @@ $codexDir = Join-Path -Path $env:USERPROFILE -ChildPath ".codex"
 if (Test-Path -Path $codexDir) {
     Write-Host "[INFO] Codex (.codex) directory detected! Installing AGENTS.md directives..." -ForegroundColor Yellow
     $codexRulePath = Join-Path -Path $codexDir -ChildPath "AGENTS.md"
-    $codexIntegrationContent = Get-Content -Path ".\integrations\AGENTS.md" -Raw
+    $codexIntegrationContent = Get-Content -Path (Join-Path -Path $repoRoot -ChildPath "integrations\AGENTS.md") -Raw -Encoding UTF8
     if (Test-Path -Path $codexRulePath) {
-        if (-not (Get-Content -Path $codexRulePath -Raw | Select-String "save-clipboard-image.ps1")) {
-            Add-Content -Path $codexRulePath -Value "`r`n`r`n$codexIntegrationContent" -Force
+        if (-not (Get-Content -Path $codexRulePath -Raw -Encoding UTF8 | Select-String -SimpleMatch "save-clipboard-image.ps1")) {
+            Add-Content -Path $codexRulePath -Value "`r`n`r`n$codexIntegrationContent" -Encoding UTF8 -Force
         }
     } else {
-        Set-Content -Path $codexRulePath -Value $codexIntegrationContent -Force
+        Set-Content -Path $codexRulePath -Value $codexIntegrationContent -Encoding UTF8 -Force
     }
 }
 

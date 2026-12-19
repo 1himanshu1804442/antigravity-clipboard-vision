@@ -9,14 +9,16 @@
     The number of recent screenshots to retrieve (default is 2).
 #>
 param (
+    [ValidateRange(1, [int]::MaxValue)]
     [int]$Count = 2
 )
 
 # 1. Define potential system screenshot locations (Windows standard vs OneDrive folder redirection).
 # Why check both? Windows 11 often redirects the default "Pictures" library to OneDrive automatically on modern user setups.
+# Why wrap each Join-Path in parentheses? In PowerShell, commas bind tighter than command arguments, so omitting parentheses passes an array to -ChildPath and causes a runtime ParameterBindingException.
 $candidateDirectories = @(
-    Join-Path -Path $env:USERPROFILE -ChildPath "Pictures\Screenshots",
-    Join-Path -Path $env:USERPROFILE -ChildPath "OneDrive\Pictures\Screenshots"
+    (Join-Path -Path $env:USERPROFILE -ChildPath "Pictures\Screenshots"),
+    (Join-Path -Path $env:USERPROFILE -ChildPath "OneDrive\Pictures\Screenshots")
 )
 
 # Find the first valid Screenshots directory that exists on the computer

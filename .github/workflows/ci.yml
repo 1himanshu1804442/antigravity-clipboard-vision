@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  validate-powershell:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate PowerShell syntax
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem -Path . -Recurse -Filter "*.ps1" -File
+          if ($files.Count -eq 0) {
+            throw "No .ps1 files found to validate."
+          }
+          $hasErrors = $false
+          foreach ($file in $files) {
+            $tokens = $null
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$tokens, [ref]$errors)
+            if ($errors.Count -gt 0) {
+              $hasErrors = $true
+              Write-Host "::error file=$($file.FullName)::PowerShell syntax errors found ($($errors.Count))"
+              foreach ($err in $errors) {
+                Write-Host "  Line $($err.Extent.StartLineNumber): $($err.Message)"
+              }
+            } else {
+              Write-Host "OK: $($file.FullName)"
+            }
+          }
+          if ($hasErrors) {
+            exit 1
+          }
+
+      - name: Smoke test get-recent-screenshots parameter handling
+        shell: pwsh
+        run: |
+          $tempHome = Join-Path -Path $env:RUNNER_TEMP -ChildPath "cv_test_home"
+          $shotsDir = Join-Path -Path $tempHome -ChildPath "Pictures\Screenshots"
+          New-Item -ItemType Directory -Path $shotsDir -Force | Out-Null
+          New-Item -ItemType File -Path (Join-Path -Path $shotsDir -ChildPath "sample.png") -Force | Out-Null
+          $env:USERPROFILE = $tempHome
+          $output = & ".\scripts\get-recent-screenshots.ps1" -Count 1
+          if ($LASTEXITCODE -ne 0) {
+            throw "get-recent-screenshots.ps1 exited with $LASTEXITCODE"
+          }
+          if (-not ($output | Select-String -SimpleMatch "SCREENSHOT_FOUND:")) {
+            throw "Expected SCREENSHOT_FOUND output, got: $output"
+          }
+          Write-Host "Smoke test output: $output"
+          Remove-Item -Path $tempHome -Recurse -Force

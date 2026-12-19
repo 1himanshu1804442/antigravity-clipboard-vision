@@ -1,5 +1,8 @@
 # 👁️ Universal AI Clipboard Vision (Antigravity, Claude Code & Codex)
 
+[![CI](https://github.com/1himanshu1804442/antigravity-clipboard-vision/actions/workflows/ci.yml/badge.svg)](https://github.com/1himanshu1804442/antigravity-clipboard-vision/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 > Bring effortless, zero-click image inspection and multi-screenshot visual debugging to **Google Antigravity**, **Claude Code CLI**, and **OpenAI Codex** on Windows!
 
 When working in command-line AI coding assistants, sharing screenshots typically breaks your creative flow: you have to manually open File Explorer, save your snips as files, and drag-and-drop file paths into the terminal prompt. 

@@ -24,7 +24,7 @@ if (-not (Test-Path -Path $cacheDirectory)) {
 # 3. Automatic housekeeping: Clean up cached screenshots older than 3 days to prevent filling up the hard drive over time!
 # Why? Rapid debugging and prototyping can generate many screenshots. This prevents clutter.
 $expirationDate = (Get-Date).AddDays(-3)
-Get-ChildItem -Path $cacheDirectory -Filter "*.png" | Where-Object { $_.CreationTime -lt $expirationDate } | ForEach-Object {
+Get-ChildItem -Path $cacheDirectory -Filter "*.png" -File | Where-Object { $_.CreationTime -lt $expirationDate } | ForEach-Object {
     Write-Host "[INFO] Cleaning up old cached screenshot: $($_.Name)"
     Remove-Item -Path $_.FullName -Force
 }
@@ -34,8 +34,8 @@ if ([System.Windows.Forms.Clipboard]::ContainsImage()) {
     # Extract the raw Image object from the clipboard
     $clipboardImage = [System.Windows.Forms.Clipboard]::GetImage()
     
-    # Generate a unique timestamped filename so screenshots never overwrite each other while debugging
-    $timestamp = Get-Date -Format "yyyyMMdd_HHmmss"
+    # Generate a unique timestamped filename (with milliseconds) so rapid consecutive screenshots never overwrite each other
+    $timestamp = Get-Date -Format "yyyyMMdd_HHmmss_fff"
     $filename = "clip_$timestamp.png"
     $absoluteSavePath = Join-Path -Path $cacheDirectory -ChildPath $filename
     
